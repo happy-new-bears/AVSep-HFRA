@@ -43,12 +43,31 @@ from utils import calc_metrics
 
 
 #---------------------------step 1. Add all arguments-----------
+def parse_args():
+    """Parse the data and output locations. Hyperparameters are set in `Args`."""
+    parser = argparse.ArgumentParser(description="Train the audio-visual separation model.")
+    parser.add_argument("--train_list", type=pathlib.Path, default="metadata/train.csv",
+                        help="CSV file listing the training samples")
+    parser.add_argument("--val_list", type=pathlib.Path, default="metadata/val.csv",
+                        help="CSV file listing the validation samples")
+    parser.add_argument("--h5_file_path", default="dataset/precomputed_VITB32_8frame_features.h5",
+                        help="HDF5 file with the precomputed CLIP features")
+    parser.add_argument("--out_dir", type=pathlib.Path, default="logs/clip_ml_clap",
+                        help="directory for checkpoints and logs")
+    parser.add_argument("--no_alignment", action="store_true",
+                        help="train without representation alignment")
+    return parser.parse_args()
+
+
 class Args:
     def __init__(self):
         # File paths and directories
-        self.out_dir = pathlib.Path("/bask/projects/j/jiaoj-rep-learn/huhan/audio_visual_seperation/logs/clip_ml_clap")
-        self.train_list = pathlib.Path("/bask/projects/j/jiaoj-rep-learn/Dataset/MUSIC/11solo_9duet/train.csv")
-        self.val_list = pathlib.Path("/bask/projects/j/jiaoj-rep-learn/Dataset/MUSIC/11solo_9duet/val.csv")
+        cli = parse_args()
+        self.out_dir = cli.out_dir
+        self.train_list = cli.train_list
+        self.val_list = cli.val_list
+        self.h5_file_path = cli.h5_file_path
+        self.alignment = not cli.no_alignment
         self.n_validation =  120 #  number of samples to evaluate # here double check
         #self.weights = pathlib.Path("/path/to/pretrained_weights.pth") # do not have pretrained weights now
 
@@ -191,8 +210,8 @@ train_dataset = dataset.MixDataset_general(
         repeat=args.repeat,
         frame_margin=args.frame_margin,
         precompute = True,
-        h5_file_path='/bask/projects/j/jiaoj-rep-learn/Dataset/MUSIC/11solo_9duet/precomputed_VITB32_8frame_features.h5',
-        audio_embeding = True
+        h5_file_path=args.h5_file_path,
+        audio_embeding = args.alignment
     )
 len(train_dataset)
 
@@ -223,8 +242,8 @@ val_dataset = dataset.MixDataset_general(
         preprocess_func=dataset.transform(),
         return_waveform=False,
         precompute = True,
-        h5_file_path='/bask/projects/j/jiaoj-rep-learn/Dataset/MUSIC/11solo_9duet/precomputed_VITB32_8frame_features.h5',
-        audio_embeding = True
+        h5_file_path=args.h5_file_path,
+        audio_embeding = args.alignment
     )
 
 logging.info(f"Validation set size: {len(val_dataset)}")

@@ -291,7 +291,7 @@ class CLIPSep_ML(torch.nn.Module):
         mags = batch["mags"]
         img_emb = batch['frames'] #
         #audio_mix = batch["audio_mix"]
-        audio_mix_rep = batch["audio_mix_rep"]
+        audio_mix_rep = batch.get("audio_mix_rep")  # None when alignment is disabled
 
 
     
@@ -349,10 +349,13 @@ class CLIPSep_ML(torch.nn.Module):
             self.synth_net(feat_frames_late[n], feat_sound) for n in range(N)
         ] 
             #pred_masks.append(feat_sound)
-        student_clap_emb = outputs['downconv_output']
-        student_clap_emb = student_clap_emb.mean(dim=(2, 3))
-        audio_mix_rep = audio_mix_rep.squeeze(1)
-        loss_dist = distillation_loss(student_clap_emb, audio_mix_rep)
+        if audio_mix_rep is not None:
+            student_clap_emb = outputs['downconv_output']
+            student_clap_emb = student_clap_emb.mean(dim=(2, 3))
+            audio_mix_rep = audio_mix_rep.squeeze(1)
+            loss_dist = distillation_loss(student_clap_emb, audio_mix_rep)
+        else:
+            loss_dist = mag_mix.new_zeros(())
         # Activate with Sigmoid function if using binary mask
         if self.use_binary_mask:
             pred_masks = [torch.sigmoid(mask) for mask in pred_masks] # 

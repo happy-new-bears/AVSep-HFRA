@@ -1,3 +1,4 @@
+import argparse
 import os
 import torch
 from PIL import Image
@@ -8,10 +9,6 @@ from transformers import CLIPProcessor, CLIPModel
 
 # Set device
 device = "cuda" if torch.cuda.is_available() else "cpu"
-
-# Load the CLIP model and processor from the Transformers library
-model = CLIPModel.from_pretrained("openai/clip-vit-base-patch32").to(device)  
-processor = CLIPProcessor.from_pretrained("openai/clip-vit-base-patch32") 
 
 def extract_clip_features_for_frames(frame_dir, interval, fps=30):
     frame_files = sorted([f for f in os.listdir(frame_dir) if f.endswith('.jpg')])
@@ -58,12 +55,16 @@ def save_clip_features_to_h5(root_dir, output_h5, interval=2, fps=30):
                 except Exception as e:
                     print(f"Failed to process {video_name} in {category}: {e}")
 
-# Example usage
-# Root directory containing all video directories (e.g., accordion, cello, etc.)
-root_directory = '/bask/projects/j/jiaoj-rep-learn/Dataset/MUSIC/11solo_9duet/frames'
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Precompute CLIP features for extracted video frames.")
+    parser.add_argument("--frames_dir", default="dataset/frames",
+                        help="directory organised as {instrument}/{video_id}/*.jpg")
+    parser.add_argument("--output_h5", default="dataset/precomputed_VITB32_8frame_features.h5")
+    args = parser.parse_args()
 
-# Output HDF5 file
-output_h5_file = '/bask/projects/j/jiaoj-rep-learn/Dataset/MUSIC/11solo_9duet/precomputed_ViT_b32_8frame_features.h5'
+    # Load the CLIP model and processor from the Transformers library
+    model = CLIPModel.from_pretrained("openai/clip-vit-base-patch32").to(device)
+    processor = CLIPProcessor.from_pretrained("openai/clip-vit-base-patch32")
 
-# Run the feature extraction and saving process
-save_clip_features_to_h5(root_directory, output_h5_file, interval=1, fps=8)
+    # Run the feature extraction and saving process
+    save_clip_features_to_h5(args.frames_dir, args.output_h5, interval=1, fps=8)

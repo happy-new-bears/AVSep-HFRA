@@ -99,7 +99,7 @@ conda activate av-sep
 pip install --index-url https://download.pytorch.org/whl/cu121 torch torchvision
 
 # Core deps
-pip install numpy scipy tqdm librosa mir_eval h5py pandas opencv-python
+pip install numpy scipy tqdm librosa mir_eval h5py pandas opencv-python pillow wandb transformers
 
 # OpenAI CLIP (official)
 pip install git+https://github.com/openai/CLIP.git#egg=clip
@@ -114,19 +114,30 @@ pip install git+https://github.com/openai/CLIP.git#egg=clip
 #### 2) Prepare inputs
 Make sure you have:
 
-* Correct paths for `train.csv` and `val.csv` (e.g., under `metadata/`).
-* A precomputed CLIP HDF5 file and its `h5_file_path`.
-* Properly set `out_dir`, `train_list`, `val_list` in your script or via CLI flags.
+* `train.csv` and `val.csv`. The files under `metadata/` use paths relative to the repository root, following the `dataset/` layout above.
+* A precomputed CLIP HDF5 file:
 
-### 3) (Optional) Toggle representation alignment
-
-We expose alignment via the dataset flag `audio_embeding` (default `True`).
-To disable alignment, set it to `False` when constructing both train/val datasets:
-
-```python
-train_dataset = dataset.MixDataset_general(..., audio_embeding=False)
-val_dataset   = dataset.MixDataset_general(..., audio_embeding=False)
+```bash
+python utils_func/MUSIC21_video_precompute.py \
+  --frames_dir dataset/frames \
+  --output_h5 dataset/precomputed_VITB32_8frame_features.h5
 ```
+
+#### 3) Train
+
+```bash
+python train_ml_clap.py \
+  --train_list metadata/train.csv \
+  --val_list metadata/val.csv \
+  --h5_file_path dataset/precomputed_VITB32_8frame_features.h5 \
+  --out_dir logs/clip_ml_clap
+```
+
+Training is logged with [Weights & Biases](https://wandb.ai). Set `WANDB_MODE=offline` to run without an account.
+
+#### 4) (Optional) Disable representation alignment
+
+Representation alignment is enabled by default. Add `--no_alignment` to train without it.
 
 
 ## Checkpoints

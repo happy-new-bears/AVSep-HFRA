@@ -1,9 +1,15 @@
+import argparse
 import os
 import subprocess
 
 # 设置源文件夹路径和输出的帧文件夹路径
-input_dir = "/bask/projects/j/jiaoj-rep-learn/Dataset/MUSIC/11solo_9duet/11solo_9duet_raw_video"
-output_dir = "/bask/projects/j/jiaoj-rep-learn/Dataset/MUSIC/11solo_9duet/1fps_frames"
+parser = argparse.ArgumentParser(description="Extract video frames with ffmpeg.")
+parser.add_argument("--input_dir", default="dataset/videos",
+                    help="directory organised as {instrument}/{video_id}.mp4")
+parser.add_argument("--output_dir", default="dataset/frames")
+args = parser.parse_args()
+input_dir = args.input_dir
+output_dir = args.output_dir
 count = 0
 # 遍历输入目录中的所有子目录和文件
 for root, dirs, files in os.walk(input_dir):
