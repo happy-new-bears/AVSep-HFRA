@@ -18,20 +18,14 @@ This work proposes a hierarchical fusion strategy that combines middle and late 
 
 ## Citing
 Please cite our paper if you find this repository useful.
-```
-
-@inproceedings{,
-
-title={Audio-Visual Separation with Hierarchical Fusion and Representation Alignment},
-
-author={Han Hu and Dongheng Lin  and Qiming Huang  and Yuqi Hou  and Hyung Jin Chang  and Jianbo Jiao},
-
-booktitle={The Thirty Sixth British Machine Vision Conference},
-
-year={2025},
-
-url={}
-
+```bibtex
+@inproceedings{Hu_2025_BMVC,
+  author    = {Han Hu and Dongheng Lin and Qiming Huang and Yuqi Hou and Hyung Jin Chang and Jianbo Jiao},
+  title     = {Audio-Visual Separation with Hierarchical Fusion and Representation Alignment},
+  booktitle = {36th British Machine Vision Conference 2025, {BMVC} 2025, Sheffield, UK, November 24-27, 2025},
+  publisher = {BMVA},
+  year      = {2025},
+  url       = {https://bmva-archive.org.uk/bmvc/2025/assets/papers/Paper_493/paper.pdf}
 }
 ```
 
